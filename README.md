@@ -15,7 +15,7 @@ This is an unofficial project. It is not related to the maker of the app.
 | Device | State |
 | --- | --- |
 | Base station with one probe, ChefBBQ app | Tested on a real device |
-| Base stations with two to four probes | Built from the known protocol, not tested yet |
+| Base stations with two to four probes | Supported: fhempy uses the same frames with a base station with four probes. Not tested with this integration yet |
 
 Original MEATER thermometers speak another protocol and do not work with this
 integration.
@@ -94,8 +94,13 @@ Repeat this for each thermometer.
 | Probe battery, base battery | Sensor | Approximate level. The base station shows too much while it charges |
 | Probe battery raw value, base battery raw value | Sensor | Value as the thermometer sends it, probably the voltage without a known scale. Disabled by default |
 
-A second probe gets its own entities, such as *Core temperature 2*, once it sends
-a temperature for the first time.
+Base stations with up to four probes work without any setting. Each further probe gets
+its own entities, such as *Core temperature 2*, once it sends a temperature for the
+first time. Target, limit and *Target reached* are separate for each probe. The base
+station has only one alarm for all probes.
+
+Do you have such a model? Please [report](https://github.com/N3m3515/ChefBBQ/issues)
+whether it works, best with the diagnostics.
 
 *Target reached* also works while the alarm is off, so Home Assistant can notify
 you silently:

@@ -119,6 +119,56 @@ async def test_second_probe(hass: HomeAssistant, setup: FakeThermometer) -> None
     assert hass.states.get(CORE).state == "25.0"
 
 
+async def test_four_probes(
+    hass: HomeAssistant,
+    thermometer: FakeThermometer,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Test a base station with four probes, each with its own values."""
+    thermometer.frames = [
+        base_frame(),
+        *(
+            probe_frame(
+                channel=channel,
+                core=channel * 1000,
+                target=channel * 2000,
+                ambient=channel * 3000,
+                limit=channel * 5000,
+                battery=100 + channel * 10,
+                flags=0x46 if channel == 3 else 0x44,
+            )
+            for channel in range(1, 5)
+        ),
+    ]
+    inject_bluetooth_service_info(hass, service_info())
+    config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    # 7 entities per probe and 3 of the base station
+    entries = er.async_entries_for_config_entry(entity_registry, config_entry.entry_id)
+    assert len(entries) == 4 * 7 + 3
+    for channel in range(1, 5):
+        suffix = "" if channel == 1 else f"_{channel}"
+        ambient = f"sensor.chefbbq_91de_ambient_temperature{suffix}"
+        assert float(hass.states.get(f"{CORE}{suffix}").state) == channel * 10
+        assert float(hass.states.get(f"{TARGET}{suffix}").state) == channel * 20
+        assert float(hass.states.get(ambient).state) == channel * 30
+        assert float(hass.states.get(f"{LIMIT}{suffix}").state) == channel * 50
+        reached = "on" if channel == 3 else "off"
+        assert hass.states.get(f"{REACHED}{suffix}").state == reached
+
+    # A command only changes its own probe and keeps the limit of that probe.
+    for channel in range(1, 5):
+        suffix = "" if channel == 1 else f"_{channel}"
+        await _set(hass, f"{TARGET}{suffix}", 90)
+        command = thermometer.written[-1]
+        assert command[3] == 0xC0 + channel
+        assert int.from_bytes(command[9:11], "little") == 9000
+        assert int.from_bytes(command[13:15], "little") == channel * 5000
+
+
 async def test_set_target_keeps_limit(
     hass: HomeAssistant, setup: FakeThermometer
 ) -> None:
