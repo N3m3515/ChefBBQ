@@ -127,8 +127,10 @@ actions:
 - The thermometer reports neither that it charges nor that the probe is in the base
   station, so there are no entities for that.
 - The thermometer sends all temperatures in °C and takes targets in whole degrees, also
-  if its display shows °F. For °F in Home Assistant, change the unit in the settings of
-  the entity.
+  if its display shows °F. Home Assistant converts them to the unit system that you have
+  set, so with US units you see °F without any setting. A target in °F can differ by up
+  to one degree. To use another unit for one entity, change it in the settings of that
+  entity.
 - Do not rely on this integration alone for food safety or to watch a fire.
 
 ## Troubleshooting

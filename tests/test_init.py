@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 from pytest_homeassistant.components.bluetooth import inject_bluetooth_service_info
@@ -278,6 +279,26 @@ async def test_display_unit(hass: HomeAssistant, setup: FakeThermometer) -> None
         "switch", "turn_on", {"entity_id": ALARM}, blocking=True
     )
     assert setup.written[-1][7] == 0x03
+
+
+async def test_us_units(
+    hass: HomeAssistant, thermometer: FakeThermometer, config_entry: MockConfigEntry
+) -> None:
+    """Test users with US units get °F without any setting."""
+    hass.config.units = US_CUSTOMARY_SYSTEM
+    inject_bluetooth_service_info(hass, service_info())
+    config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    for entity_id, value in ((CORE, 77), (TARGET, 170.6), (LIMIT, 572)):
+        state = hass.states.get(entity_id)
+        assert state.attributes["unit_of_measurement"] == "°F"
+        assert float(state.state) == pytest.approx(value, abs=0.5)
+
+    # 165 °F are 73.9 °C, and the thermometer takes whole degrees.
+    await _set(hass, TARGET, 165)
+    assert int.from_bytes(thermometer.written[-1][9:11], "little") == 7400
 
 
 async def test_no_base_status(
