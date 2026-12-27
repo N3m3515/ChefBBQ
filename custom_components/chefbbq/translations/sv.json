@@ -1,0 +1,109 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Slå på termometern, ta ut givaren ur basen och stäng ChefBBQ-appen i telefonen. Modeller från andra märken kan visas med ett annat namn eller bara med sin adress. Home Assistant kontrollerar enheten innan den läggs till.",
+        "data": {
+          "address": "Enhet"
+        },
+        "data_description": {
+          "address": "De Bluetooth-enheter som Home Assistant kan ansluta till."
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "Vill du lägga till {name}? Home Assistant håller anslutningen till termometern. Under tiden kan appen inte ansluta."
+      }
+    },
+    "error": {
+      "cannot_connect": "Det gick inte att ansluta. Kontrollera att termometern är på, inom räckhåll för en Bluetooth-adapter eller -proxy och inte ansluten till appen eller en annan enhet.",
+      "not_supported": "Den här enheten är inte en ChefBBQ-termometer."
+    },
+    "abort": {
+      "already_configured": "Termometern är redan konfigurerad.",
+      "already_in_progress": "Termometern håller redan på att konfigureras.",
+      "no_devices_found": "Home Assistant ser ingen Bluetooth-enhet som det kan ansluta till. Du behöver en Bluetooth-adapter eller en ESPHome Bluetooth-proxy med aktiva anslutningar."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "target_reached": {
+        "name": "Mål uppnått"
+      },
+      "target_reached_numbered": {
+        "name": "Mål uppnått {number}"
+      }
+    },
+    "number": {
+      "target_temperature": {
+        "name": "Måltemperatur"
+      },
+      "target_temperature_numbered": {
+        "name": "Måltemperatur {number}"
+      },
+      "temperature_limit": {
+        "name": "Temperaturgräns"
+      },
+      "temperature_limit_numbered": {
+        "name": "Temperaturgräns {number}"
+      }
+    },
+    "select": {
+      "display_unit": {
+        "name": "Enhet på displayen",
+        "state": {
+          "celsius": "°C",
+          "fahrenheit": "°F"
+        }
+      }
+    },
+    "sensor": {
+      "core_temperature": {
+        "name": "Kärntemperatur"
+      },
+      "core_temperature_numbered": {
+        "name": "Kärntemperatur {number}"
+      },
+      "ambient_temperature": {
+        "name": "Omgivningstemperatur"
+      },
+      "ambient_temperature_numbered": {
+        "name": "Omgivningstemperatur {number}"
+      },
+      "probe_battery": {
+        "name": "Batteri givare"
+      },
+      "probe_battery_numbered": {
+        "name": "Batteri givare {number}"
+      },
+      "base_battery": {
+        "name": "Batteri bas"
+      },
+      "probe_raw_battery": {
+        "name": "Råvärde batteri givare"
+      },
+      "probe_raw_battery_numbered": {
+        "name": "Råvärde batteri givare {number}"
+      },
+      "base_raw_battery": {
+        "name": "Råvärde batteri bas"
+      }
+    },
+    "switch": {
+      "alarm": {
+        "name": "Larm"
+      }
+    }
+  },
+  "exceptions": {
+    "device_not_found": {
+      "message": "Det gick inte att hitta termometern {address}. Kontrollera att den är på, inom räckhåll och inte ansluten till appen eller en annan enhet."
+    },
+    "cannot_connect": {
+      "message": "Det gick inte att ansluta till termometern {address}: {error}"
+    },
+    "command_failed": {
+      "message": "Termometern tog inte emot kommandot: {error}"
+    }
+  }
+}

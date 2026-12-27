@@ -1,0 +1,109 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Tænd termometeret, tag føleren ud af basen, og luk ChefBBQ-appen på telefonen. Modeller fra andre mærker kan vises med et andet navn eller kun med deres adresse. Home Assistant kontrollerer enheden, før den tilføjes.",
+        "data": {
+          "address": "Enhed"
+        },
+        "data_description": {
+          "address": "De Bluetooth-enheder, som Home Assistant kan oprette forbindelse til."
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "Vil du tilføje {name}? Home Assistant holder forbindelsen til termometeret. Imens kan appen ikke oprette forbindelse."
+      }
+    },
+    "error": {
+      "cannot_connect": "Kunne ikke oprette forbindelse. Kontrollér, at termometeret er tændt, inden for rækkevidde af en Bluetooth-adapter eller -proxy og ikke forbundet til appen eller en anden enhed.",
+      "not_supported": "Denne enhed er ikke et ChefBBQ-termometer."
+    },
+    "abort": {
+      "already_configured": "Termometeret er allerede konfigureret.",
+      "already_in_progress": "Termometeret er allerede ved at blive konfigureret.",
+      "no_devices_found": "Home Assistant kan ikke se nogen Bluetooth-enhed, som det kan oprette forbindelse til. Du skal bruge en Bluetooth-adapter eller en ESPHome Bluetooth-proxy med aktive forbindelser."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "target_reached": {
+        "name": "Mål nået"
+      },
+      "target_reached_numbered": {
+        "name": "Mål nået {number}"
+      }
+    },
+    "number": {
+      "target_temperature": {
+        "name": "Måltemperatur"
+      },
+      "target_temperature_numbered": {
+        "name": "Måltemperatur {number}"
+      },
+      "temperature_limit": {
+        "name": "Temperaturgrænse"
+      },
+      "temperature_limit_numbered": {
+        "name": "Temperaturgrænse {number}"
+      }
+    },
+    "select": {
+      "display_unit": {
+        "name": "Enhed på displayet",
+        "state": {
+          "celsius": "°C",
+          "fahrenheit": "°F"
+        }
+      }
+    },
+    "sensor": {
+      "core_temperature": {
+        "name": "Kernetemperatur"
+      },
+      "core_temperature_numbered": {
+        "name": "Kernetemperatur {number}"
+      },
+      "ambient_temperature": {
+        "name": "Omgivelsestemperatur"
+      },
+      "ambient_temperature_numbered": {
+        "name": "Omgivelsestemperatur {number}"
+      },
+      "probe_battery": {
+        "name": "Batteri føler"
+      },
+      "probe_battery_numbered": {
+        "name": "Batteri føler {number}"
+      },
+      "base_battery": {
+        "name": "Batteri base"
+      },
+      "probe_raw_battery": {
+        "name": "Rå batteriværdi føler"
+      },
+      "probe_raw_battery_numbered": {
+        "name": "Rå batteriværdi føler {number}"
+      },
+      "base_raw_battery": {
+        "name": "Rå batteriværdi base"
+      }
+    },
+    "switch": {
+      "alarm": {
+        "name": "Alarm"
+      }
+    }
+  },
+  "exceptions": {
+    "device_not_found": {
+      "message": "Kunne ikke finde termometeret {address}. Kontrollér, at det er tændt, inden for rækkevidde og ikke forbundet til appen eller en anden enhed."
+    },
+    "cannot_connect": {
+      "message": "Kunne ikke oprette forbindelse til termometeret {address}: {error}"
+    },
+    "command_failed": {
+      "message": "Termometeret modtog ikke kommandoen: {error}"
+    }
+  }
+}

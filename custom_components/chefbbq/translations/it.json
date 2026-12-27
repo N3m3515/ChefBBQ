@@ -1,0 +1,109 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Accendi il termometro, togli la sonda dalla base e chiudi l'app ChefBBQ sul telefono. I modelli di altre marche possono apparire con un altro nome o solo con il loro indirizzo. Home Assistant controlla il dispositivo prima di aggiungerlo.",
+        "data": {
+          "address": "Dispositivo"
+        },
+        "data_description": {
+          "address": "I dispositivi Bluetooth a cui Home Assistant può connettersi."
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "Vuoi aggiungere {name}? Home Assistant resta connesso al termometro. Nel frattempo l'app non può connettersi."
+      }
+    },
+    "error": {
+      "cannot_connect": "Connessione non riuscita. Controlla che il termometro sia acceso, nel raggio di un adattatore o proxy Bluetooth e non connesso all'app o a un altro dispositivo.",
+      "not_supported": "Questo dispositivo non è un termometro ChefBBQ."
+    },
+    "abort": {
+      "already_configured": "Il termometro è già configurato.",
+      "already_in_progress": "La configurazione del termometro è già in corso.",
+      "no_devices_found": "Home Assistant non vede alcun dispositivo Bluetooth a cui può connettersi. Serve un adattatore Bluetooth o un proxy Bluetooth ESPHome con connessioni attive."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "target_reached": {
+        "name": "Obiettivo raggiunto"
+      },
+      "target_reached_numbered": {
+        "name": "Obiettivo raggiunto {number}"
+      }
+    },
+    "number": {
+      "target_temperature": {
+        "name": "Temperatura obiettivo"
+      },
+      "target_temperature_numbered": {
+        "name": "Temperatura obiettivo {number}"
+      },
+      "temperature_limit": {
+        "name": "Limite di temperatura"
+      },
+      "temperature_limit_numbered": {
+        "name": "Limite di temperatura {number}"
+      }
+    },
+    "select": {
+      "display_unit": {
+        "name": "Unità del display",
+        "state": {
+          "celsius": "°C",
+          "fahrenheit": "°F"
+        }
+      }
+    },
+    "sensor": {
+      "core_temperature": {
+        "name": "Temperatura al cuore"
+      },
+      "core_temperature_numbered": {
+        "name": "Temperatura al cuore {number}"
+      },
+      "ambient_temperature": {
+        "name": "Temperatura ambiente"
+      },
+      "ambient_temperature_numbered": {
+        "name": "Temperatura ambiente {number}"
+      },
+      "probe_battery": {
+        "name": "Batteria sonda"
+      },
+      "probe_battery_numbered": {
+        "name": "Batteria sonda {number}"
+      },
+      "base_battery": {
+        "name": "Batteria base"
+      },
+      "probe_raw_battery": {
+        "name": "Valore grezzo batteria sonda"
+      },
+      "probe_raw_battery_numbered": {
+        "name": "Valore grezzo batteria sonda {number}"
+      },
+      "base_raw_battery": {
+        "name": "Valore grezzo batteria base"
+      }
+    },
+    "switch": {
+      "alarm": {
+        "name": "Allarme"
+      }
+    }
+  },
+  "exceptions": {
+    "device_not_found": {
+      "message": "Termometro {address} non trovato. Controlla che sia acceso, nel raggio di portata e non connesso all'app o a un altro dispositivo."
+    },
+    "cannot_connect": {
+      "message": "Impossibile connettersi al termometro {address}: {error}"
+    },
+    "command_failed": {
+      "message": "Il termometro non ha ricevuto il comando: {error}"
+    }
+  }
+}

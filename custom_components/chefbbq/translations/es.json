@@ -1,0 +1,109 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Enciende el termómetro, saca la sonda de la base y cierra la aplicación ChefBBQ en el teléfono. Los modelos de otras marcas pueden aparecer con otro nombre o solo con su dirección. Home Assistant comprueba el dispositivo antes de añadirlo.",
+        "data": {
+          "address": "Dispositivo"
+        },
+        "data_description": {
+          "address": "Los dispositivos Bluetooth a los que Home Assistant puede conectarse."
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "¿Quieres añadir {name}? Home Assistant permanece conectado al termómetro. Durante ese tiempo, la aplicación no puede conectarse."
+      }
+    },
+    "error": {
+      "cannot_connect": "No se ha podido conectar. Comprueba que el termómetro está encendido, al alcance de un adaptador o proxy Bluetooth y que no está conectado a la aplicación ni a otro dispositivo.",
+      "not_supported": "Este dispositivo no es un termómetro ChefBBQ."
+    },
+    "abort": {
+      "already_configured": "El termómetro ya está configurado.",
+      "already_in_progress": "El termómetro ya se está configurando.",
+      "no_devices_found": "Home Assistant no ve ningún dispositivo Bluetooth al que pueda conectarse. Necesitas un adaptador Bluetooth o un proxy Bluetooth de ESPHome con conexiones activas."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "target_reached": {
+        "name": "Objetivo alcanzado"
+      },
+      "target_reached_numbered": {
+        "name": "Objetivo alcanzado {number}"
+      }
+    },
+    "number": {
+      "target_temperature": {
+        "name": "Temperatura objetivo"
+      },
+      "target_temperature_numbered": {
+        "name": "Temperatura objetivo {number}"
+      },
+      "temperature_limit": {
+        "name": "Límite de temperatura"
+      },
+      "temperature_limit_numbered": {
+        "name": "Límite de temperatura {number}"
+      }
+    },
+    "select": {
+      "display_unit": {
+        "name": "Unidad de la pantalla",
+        "state": {
+          "celsius": "°C",
+          "fahrenheit": "°F"
+        }
+      }
+    },
+    "sensor": {
+      "core_temperature": {
+        "name": "Temperatura interna"
+      },
+      "core_temperature_numbered": {
+        "name": "Temperatura interna {number}"
+      },
+      "ambient_temperature": {
+        "name": "Temperatura ambiente"
+      },
+      "ambient_temperature_numbered": {
+        "name": "Temperatura ambiente {number}"
+      },
+      "probe_battery": {
+        "name": "Batería de la sonda"
+      },
+      "probe_battery_numbered": {
+        "name": "Batería de la sonda {number}"
+      },
+      "base_battery": {
+        "name": "Batería de la base"
+      },
+      "probe_raw_battery": {
+        "name": "Valor bruto de la batería de la sonda"
+      },
+      "probe_raw_battery_numbered": {
+        "name": "Valor bruto de la batería de la sonda {number}"
+      },
+      "base_raw_battery": {
+        "name": "Valor bruto de la batería de la base"
+      }
+    },
+    "switch": {
+      "alarm": {
+        "name": "Alarma"
+      }
+    }
+  },
+  "exceptions": {
+    "device_not_found": {
+      "message": "No se ha encontrado el termómetro {address}. Comprueba que está encendido, al alcance y que no está conectado a la aplicación ni a otro dispositivo."
+    },
+    "cannot_connect": {
+      "message": "No se ha podido conectar con el termómetro {address}: {error}"
+    },
+    "command_failed": {
+      "message": "El termómetro no ha recibido la orden: {error}"
+    }
+  }
+}

@@ -133,6 +133,13 @@ actions:
   entity.
 - Do not rely on this integration alone for food safety or to watch a fire.
 
+## Languages
+
+English, German, Danish, Dutch, French, Italian, Spanish and Swedish. Home Assistant
+uses English for all others. Native speakers have not checked all translations yet, so
+corrections and further languages are welcome. The texts are in
+[`translations`](custom_components/chefbbq/translations).
+
 ## Troubleshooting
 
 - **The device is not in the list:** Something else is connected to it, or no

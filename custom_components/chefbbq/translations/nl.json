@@ -1,0 +1,109 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Zet de thermometer aan, haal de sonde uit het basisstation en sluit de ChefBBQ-app op je telefoon. Modellen van andere merken kunnen met een andere naam of alleen met hun adres verschijnen. Home Assistant controleert het apparaat voordat het wordt toegevoegd.",
+        "data": {
+          "address": "Apparaat"
+        },
+        "data_description": {
+          "address": "De Bluetooth-apparaten waarmee Home Assistant verbinding kan maken."
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "Wil je {name} toevoegen? Home Assistant blijft verbonden met de thermometer. In die tijd kan de app geen verbinding maken."
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbinding mislukt. Controleer of de thermometer aanstaat, binnen bereik van een Bluetooth-adapter of -proxy is en niet met de app of een ander apparaat is verbonden.",
+      "not_supported": "Dit apparaat is geen ChefBBQ-thermometer."
+    },
+    "abort": {
+      "already_configured": "De thermometer is al geconfigureerd.",
+      "already_in_progress": "De thermometer wordt al geconfigureerd.",
+      "no_devices_found": "Home Assistant ziet geen Bluetooth-apparaat waarmee het verbinding kan maken. Je hebt een Bluetooth-adapter of een ESPHome Bluetooth-proxy met actieve verbindingen nodig."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "target_reached": {
+        "name": "Doel bereikt"
+      },
+      "target_reached_numbered": {
+        "name": "Doel bereikt {number}"
+      }
+    },
+    "number": {
+      "target_temperature": {
+        "name": "Doeltemperatuur"
+      },
+      "target_temperature_numbered": {
+        "name": "Doeltemperatuur {number}"
+      },
+      "temperature_limit": {
+        "name": "Temperatuurlimiet"
+      },
+      "temperature_limit_numbered": {
+        "name": "Temperatuurlimiet {number}"
+      }
+    },
+    "select": {
+      "display_unit": {
+        "name": "Eenheid op display",
+        "state": {
+          "celsius": "°C",
+          "fahrenheit": "°F"
+        }
+      }
+    },
+    "sensor": {
+      "core_temperature": {
+        "name": "Kerntemperatuur"
+      },
+      "core_temperature_numbered": {
+        "name": "Kerntemperatuur {number}"
+      },
+      "ambient_temperature": {
+        "name": "Omgevingstemperatuur"
+      },
+      "ambient_temperature_numbered": {
+        "name": "Omgevingstemperatuur {number}"
+      },
+      "probe_battery": {
+        "name": "Batterij sonde"
+      },
+      "probe_battery_numbered": {
+        "name": "Batterij sonde {number}"
+      },
+      "base_battery": {
+        "name": "Batterij basisstation"
+      },
+      "probe_raw_battery": {
+        "name": "Ruwe batterijwaarde sonde"
+      },
+      "probe_raw_battery_numbered": {
+        "name": "Ruwe batterijwaarde sonde {number}"
+      },
+      "base_raw_battery": {
+        "name": "Ruwe batterijwaarde basisstation"
+      }
+    },
+    "switch": {
+      "alarm": {
+        "name": "Alarm"
+      }
+    }
+  },
+  "exceptions": {
+    "device_not_found": {
+      "message": "Thermometer {address} niet gevonden. Controleer of deze aanstaat, binnen bereik is en niet met de app of een ander apparaat is verbonden."
+    },
+    "cannot_connect": {
+      "message": "Kan geen verbinding maken met thermometer {address}: {error}"
+    },
+    "command_failed": {
+      "message": "De thermometer heeft de opdracht niet ontvangen: {error}"
+    }
+  }
+}
