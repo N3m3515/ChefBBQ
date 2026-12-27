@@ -168,6 +168,8 @@ def probe_command(channel: int, raw_target: int, raw_limit: int) -> bytes:
     The command always holds both. Sending only a fixed limit, as other
     implementations do, silently changes the limit of the probe.
     """
+    # The probe reports the bytes 00 40 back, as 00 44, until something else sets
+    # its target. They say how the target was set, not whether the probe charges.
     # The app fills the fields of the current values with these bytes.
     core, ambient = (0x2020, 0x2020) if channel == 1 else (0x8084, 0x4949)
     return _command(
