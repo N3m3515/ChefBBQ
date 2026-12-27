@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work
+labels: ["bug"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Thermometer
+      description: Brand, model and number of probes
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Home Assistant and the integration
+    validations:
+      required: true
+  - type: input
+    id: connection
+    attributes:
+      label: Bluetooth
+      description: Adapter of Home Assistant, or the ESPHome proxy and its version
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics or debug log
+      description: >-
+        Download the diagnostics from the page of the integration and drop the
+        file here. It contains the last raw frames of the thermometer.

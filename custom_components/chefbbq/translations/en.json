@@ -1,0 +1,91 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Turn the thermometer on, take the probe out of the base station and close the ChefBBQ app on your phone. Rebranded models can show up with another name or only with their address. Home Assistant checks the device before it adds it.",
+        "data": {
+          "address": "Device"
+        },
+        "data_description": {
+          "address": "The Bluetooth devices that Home Assistant can connect to."
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "Do you want to add {name}? Home Assistant keeps a connection to the thermometer. During that time, the app cannot connect to it."
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect. Check that the thermometer is on, in range of a Bluetooth adapter or proxy, and not connected to the app or another device.",
+      "not_supported": "This device is not a ChefBBQ thermometer."
+    },
+    "abort": {
+      "already_configured": "The thermometer is already configured.",
+      "already_in_progress": "The thermometer is already being set up.",
+      "no_devices_found": "Home Assistant sees no Bluetooth device that it can connect to. You need a Bluetooth adapter or an ESPHome Bluetooth proxy with active connections."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "target_reached": {
+        "name": "Target reached"
+      },
+      "target_reached_numbered": {
+        "name": "Target reached {number}"
+      }
+    },
+    "number": {
+      "target_temperature": {
+        "name": "Target temperature"
+      },
+      "target_temperature_numbered": {
+        "name": "Target temperature {number}"
+      },
+      "temperature_limit": {
+        "name": "Temperature limit"
+      },
+      "temperature_limit_numbered": {
+        "name": "Temperature limit {number}"
+      }
+    },
+    "sensor": {
+      "core_temperature": {
+        "name": "Core temperature"
+      },
+      "core_temperature_numbered": {
+        "name": "Core temperature {number}"
+      },
+      "ambient_temperature": {
+        "name": "Ambient temperature"
+      },
+      "ambient_temperature_numbered": {
+        "name": "Ambient temperature {number}"
+      },
+      "probe_battery": {
+        "name": "Probe battery"
+      },
+      "probe_battery_numbered": {
+        "name": "Probe battery {number}"
+      },
+      "base_battery": {
+        "name": "Base battery"
+      }
+    },
+    "switch": {
+      "alarm": {
+        "name": "Alarm"
+      }
+    }
+  },
+  "exceptions": {
+    "device_not_found": {
+      "message": "Could not find the thermometer {address}. Check that it is on, in range, and not connected to the app or another device."
+    },
+    "cannot_connect": {
+      "message": "Could not connect to the thermometer {address}: {error}"
+    },
+    "command_failed": {
+      "message": "The thermometer did not get the command: {error}"
+    }
+  }
+}

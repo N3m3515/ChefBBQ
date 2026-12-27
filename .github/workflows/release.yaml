@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  zip:
+    name: Attach the zip file
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set the version from the tag
+        working-directory: custom_components/chefbbq
+        run: |
+          jq --arg version "${TAG#v}" '.version = $version' manifest.json > "$RUNNER_TEMP/manifest.json"
+          mv "$RUNNER_TEMP/manifest.json" manifest.json
+      - name: Create the zip file
+        working-directory: custom_components/chefbbq
+        run: zip -r "$GITHUB_WORKSPACE/chefbbq.zip" .
+      - name: Upload the zip file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" chefbbq.zip --clobber

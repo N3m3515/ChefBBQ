@@ -1,0 +1,20 @@
+{
+  "domain": "chefbbq",
+  "name": "ChefBBQ",
+  "bluetooth": [
+    { "local_name": "CHEFBBQ*" },
+    { "local_name": "ChefBBQ*" }
+  ],
+  "categories": ["appliances_cleaning.cooking"],
+  "codeowners": ["@N3m3515"],
+  "config_flow": true,
+  "connectivity": ["bluetooth"],
+  "dependencies": ["bluetooth"],
+  "documentation": "https://github.com/N3m3515/ChefBBQ",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/N3m3515/ChefBBQ/issues",
+  "loggers": ["custom_components.chefbbq"],
+  "requirements": [],
+  "version": "0.1.0"
+}

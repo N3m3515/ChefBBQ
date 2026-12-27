@@ -1,0 +1,44 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Ruff, mypy and pytest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.14"
+          activate-environment: true
+      - name: Install the dependencies
+        run: |
+          uv sync --locked --all-groups
+          python scripts/install_ha_requirements.py
+      - name: Lint
+        run: ruff check --output-format=github .
+      - name: Check the format
+        if: ${{ !cancelled() }}
+        run: ruff format --check .
+      - name: Check the types
+        if: ${{ !cancelled() }}
+        run: mypy
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: pytest

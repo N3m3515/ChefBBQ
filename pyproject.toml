@@ -1,0 +1,76 @@
+[project]
+name = "chefbbq"
+version = "0.0.0"
+description = "Home Assistant custom integration for ChefBBQ thermometers over Bluetooth."
+requires-python = ">=3.14.2"
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pytest-cov==7.1.0",
+    "pytest-homeassistant==2026.12.0",
+    "ruff==0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+# Let Home Assistant install its httpx alias before respx is imported.
+addopts = "-p no:respx --cov=custom_components.chefbbq --cov-report=term-missing --cov-fail-under=95"
+pythonpath = ["."]
+
+[tool.mypy]
+python_version = "3.14"
+files = ["custom_components/chefbbq"]
+strict = true
+warn_unreachable = true
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "ANN401", # Home Assistant passes Any
+  "ARG001", # Home Assistant functions have a fixed signature
+  "ARG002", # Home Assistant methods have a fixed signature
+  "COM812", # Conflicts with the formatter
+  "CPY001", # No copyright headers
+  "D203", # Conflicts with other rules
+  "D213", # Conflicts with other rules
+  "ISC001", # Conflicts with the formatter
+  "PLR2004", # Magic values
+  "TC001", # Home Assistant imports types at runtime
+  "TC002", # Home Assistant imports types at runtime
+  "TC003", # Home Assistant imports types at runtime
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  "PLR0913", # Tests take many fixtures
+  "PLR0917", # Tests take many fixtures
+  "S101", # Tests use assert
+  "SLF001", # Tests use private members
+]
+
+"scripts/**" = [
+  "INP001", # No package
+  "S603", # The script only runs uv
+  "S607", # uv is in the path
+  "T201", # Print the result
+]
+
+[tool.ruff.lint.flake8-pytest-style]
+fixture-parentheses = false
+mark-parentheses = false
+
+[tool.ruff.lint.isort]
+known-first-party = ["custom_components.chefbbq"]
+known-third-party = ["homeassistant"]
+force-sort-within-sections = true
+split-on-trailing-comma = false
+combine-as-imports = true

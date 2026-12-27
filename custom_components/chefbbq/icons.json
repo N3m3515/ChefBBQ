@@ -1,0 +1,54 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "target_reached": {
+        "default": "mdi:bell-outline",
+        "state": {
+          "on": "mdi:bell-check"
+        }
+      },
+      "target_reached_numbered": {
+        "default": "mdi:bell-outline",
+        "state": {
+          "on": "mdi:bell-check"
+        }
+      }
+    },
+    "number": {
+      "target_temperature": {
+        "default": "mdi:target"
+      },
+      "temperature_limit": {
+        "default": "mdi:thermometer-alert"
+      },
+      "target_temperature_numbered": {
+        "default": "mdi:target"
+      },
+      "temperature_limit_numbered": {
+        "default": "mdi:thermometer-alert"
+      }
+    },
+    "sensor": {
+      "core_temperature": {
+        "default": "mdi:food-steak"
+      },
+      "ambient_temperature": {
+        "default": "mdi:grill"
+      },
+      "core_temperature_numbered": {
+        "default": "mdi:food-steak"
+      },
+      "ambient_temperature_numbered": {
+        "default": "mdi:grill"
+      }
+    },
+    "switch": {
+      "alarm": {
+        "default": "mdi:bell",
+        "state": {
+          "off": "mdi:bell-off"
+        }
+      }
+    }
+  }
+}
