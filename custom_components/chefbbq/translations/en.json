@@ -69,6 +69,15 @@
       },
       "base_battery": {
         "name": "Base battery"
+      },
+      "probe_raw_battery": {
+        "name": "Probe battery raw value"
+      },
+      "probe_raw_battery_numbered": {
+        "name": "Probe battery raw value {number}"
+      },
+      "base_raw_battery": {
+        "name": "Base battery raw value"
       }
     },
     "switch": {

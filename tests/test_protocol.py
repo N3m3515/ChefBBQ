@@ -19,13 +19,14 @@ def test_parse_probe() -> None:
     status = parse(probe_frame(core=8447, target=7700, ambient=16383, limit=30000))
     assert status == ProbeStatus(
         channel=1,
-        battery=100,
+        raw_battery=158,
         core=84.47,
         ambient=163.83,
         raw_target=7700,
         raw_limit=30000,
         target_reached=False,
     )
+    assert status.battery == 100
     assert status.target == 77
     assert status.limit == 300
 
@@ -61,7 +62,7 @@ def test_parse_probe_without_temperature(raw: int) -> None:
 def test_parse_base(raw: int, alarm: bool, reached: bool) -> None:  # noqa: FBT001
     """Test a reached target does not count as an alarm that is on."""
     assert parse(base_frame(raw)) == BaseStatus(
-        battery=50, alarm=alarm, target_reached=reached
+        raw_battery=129, alarm=alarm, target_reached=reached
     )
 
 

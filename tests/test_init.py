@@ -51,6 +51,7 @@ async def test_entities(
     assert {
         entry.entity_id: (entry.unique_id, hass.states.get(entry.entity_id).state)
         for entry in entries
+        if not entry.disabled
     } == {
         CORE: (f"{ADDRESS}_probe_1_core_temperature", "25.0"),
         "sensor.chefbbq_91de_ambient_temperature": (
@@ -64,6 +65,25 @@ async def test_entities(
         REACHED: (f"{ADDRESS}_probe_1_target_reached", "off"),
         ALARM: (f"{ADDRESS}_base_alarm", "off"),
     }
+    assert {entry.unique_id for entry in entries if entry.disabled} == {
+        f"{ADDRESS}_probe_1_raw_battery",
+        f"{ADDRESS}_base_raw_battery",
+    }
+
+
+async def test_raw_battery(
+    hass: HomeAssistant,
+    entity_registry_enabled_by_default: None,
+    setup: FakeThermometer,
+) -> None:
+    """Test the raw values, with those of a real base station that charges."""
+    base = "sensor.chefbbq_91de_base_battery"
+    assert hass.states.get("sensor.chefbbq_91de_probe_battery_raw_value").state == "158"
+    for raw in (161, 171):
+        setup.send(base_frame(battery=raw))
+        await hass.async_block_till_done()
+        assert hass.states.get(f"{base}_raw_value").state == str(raw)
+        assert hass.states.get(base).state == "100"
 
 
 async def test_target_reached_is_not_the_alarm(

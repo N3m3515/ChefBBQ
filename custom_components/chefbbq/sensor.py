@@ -15,7 +15,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import ChefBBQConfigEntry
 from .entity import ChefBBQBaseEntity, ChefBBQProbeEntity, async_add_probe_entities
-from .protocol import ProbeStatus
+from .protocol import BaseStatus, ProbeStatus
 
 # The thermometer pushes its status.
 PARALLEL_UPDATES = 0
@@ -26,6 +26,13 @@ class ChefBBQProbeSensorDescription(SensorEntityDescription):
     """Describes a sensor of a probe."""
 
     value_fn: Callable[[ProbeStatus], float | int | None]
+
+
+@dataclass(frozen=True, kw_only=True)
+class ChefBBQBaseSensorDescription(SensorEntityDescription):
+    """Describes a sensor of the base station."""
+
+    value_fn: Callable[[BaseStatus], int]
 
 
 PROBE_SENSORS = (
@@ -56,15 +63,34 @@ PROBE_SENSORS = (
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda probe: probe.battery,
     ),
+    ChefBBQProbeSensorDescription(
+        key="raw_battery",
+        translation_key="probe_raw_battery",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda probe: probe.raw_battery,
+    ),
 )
 
-BASE_BATTERY = SensorEntityDescription(
-    key="battery",
-    translation_key="base_battery",
-    device_class=SensorDeviceClass.BATTERY,
-    state_class=SensorStateClass.MEASUREMENT,
-    native_unit_of_measurement=PERCENTAGE,
-    entity_category=EntityCategory.DIAGNOSTIC,
+BASE_SENSORS = (
+    ChefBBQBaseSensorDescription(
+        key="battery",
+        translation_key="base_battery",
+        device_class=SensorDeviceClass.BATTERY,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=PERCENTAGE,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda base: base.battery,
+    ),
+    ChefBBQBaseSensorDescription(
+        key="raw_battery",
+        translation_key="base_raw_battery",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda base: base.raw_battery,
+    ),
 )
 
 
@@ -75,7 +101,9 @@ async def async_setup_entry(
 ) -> None:
     """Set up the ChefBBQ sensors."""
     coordinator = entry.runtime_data
-    async_add_entities([ChefBBQBaseBattery(coordinator, BASE_BATTERY)])
+    async_add_entities(
+        ChefBBQBaseSensor(coordinator, description) for description in BASE_SENSORS
+    )
     async_add_probe_entities(
         entry,
         async_add_entities,
@@ -97,10 +125,12 @@ class ChefBBQProbeSensor(ChefBBQProbeEntity, SensorEntity):
         return self.entity_description.value_fn(self.probe)
 
 
-class ChefBBQBaseBattery(ChefBBQBaseEntity, SensorEntity):
-    """The battery of the base station."""
+class ChefBBQBaseSensor(ChefBBQBaseEntity, SensorEntity):
+    """A sensor of the base station."""
+
+    entity_description: ChefBBQBaseSensorDescription
 
     @property
     def native_value(self) -> int | None:
-        """Return the battery level."""
-        return self.base.battery if self.base else None
+        """Return the value."""
+        return self.entity_description.value_fn(self.base) if self.base else None

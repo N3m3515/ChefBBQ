@@ -91,7 +91,8 @@ Repeat this for each thermometer.
 | Temperature limit | Number | Limit for the ambient temperature |
 | Target reached | Binary sensor | On once the probe reports the target as reached |
 | Alarm | Switch | Whether the base station beeps |
-| Probe battery, base battery | Sensor | Approximate level |
+| Probe battery, base battery | Sensor | Approximate level. The base station shows too much while it charges |
+| Probe battery raw value, base battery raw value | Sensor | Value as the thermometer sends it, probably the voltage without a known scale. Disabled by default |
 
 A second probe gets its own entities, such as *Core temperature 2*, once it sends
 a temperature for the first time.
@@ -117,6 +118,8 @@ actions:
   integration entry to use the app.
 - If the thermometer is off, all entities are unavailable. Home Assistant connects
   again once the thermometer is back.
+- The thermometer reports neither that it charges nor that the probe is in the base
+  station, so there are no entities for that.
 - The thermometer sends all temperatures in °C and takes targets in whole degrees.
 - Do not rely on this integration alone for food safety or to watch a fire.
 

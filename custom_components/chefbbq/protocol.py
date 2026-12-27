@@ -40,11 +40,21 @@ _BASE_TARGET_REACHED: Final = 0x40
 
 @dataclass(frozen=True, slots=True)
 class BaseStatus:
-    """The status of the base station."""
+    """The status of the base station.
 
-    battery: int
+    The raw battery value is probably the voltage. It jumps up while the base
+    station charges, so the level is too high then. The thermometer reports
+    neither that it charges nor that a probe is in the base station.
+    """
+
+    raw_battery: int
     alarm: bool
     target_reached: bool
+
+    @property
+    def battery(self) -> int:
+        """Return the approximate battery level in percent."""
+        return _battery(self.raw_battery)
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,12 +66,17 @@ class ProbeStatus:
     """
 
     channel: int
-    battery: int
+    raw_battery: int
     core: float | None
     ambient: float | None
     raw_target: int
     raw_limit: int
     target_reached: bool
+
+    @property
+    def battery(self) -> int:
+        """Return the approximate battery level in percent."""
+        return _battery(self.raw_battery)
 
     @property
     def target(self) -> float | None:
@@ -104,7 +119,7 @@ def parse(data: bytes) -> BaseStatus | ProbeStatus | None:
     if kind == _BASE and length >= _BASE_LENGTH:
         status = frame[7]
         return BaseStatus(
-            battery=_battery(frame[6]),
+            raw_battery=frame[6],
             alarm=bool(status & _BASE_ALARM_ON),
             target_reached=bool(status & _BASE_TARGET_REACHED),
         )
@@ -113,7 +128,7 @@ def parse(data: bytes) -> BaseStatus | ProbeStatus | None:
         core, target, ambient, limit = struct.unpack_from("<4H", frame, 7)
         return ProbeStatus(
             channel=channel,
-            battery=_battery(frame[4]),
+            raw_battery=frame[4],
             core=_temperature(core),
             ambient=_temperature(ambient),
             raw_target=target,

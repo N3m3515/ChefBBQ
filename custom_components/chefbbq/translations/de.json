@@ -69,6 +69,15 @@
       },
       "base_battery": {
         "name": "Akku Basis"
+      },
+      "probe_raw_battery": {
+        "name": "Akku-Rohwert Fühler"
+      },
+      "probe_raw_battery_numbered": {
+        "name": "Akku-Rohwert Fühler {number}"
+      },
+      "base_raw_battery": {
+        "name": "Akku-Rohwert Basis"
       }
     },
     "switch": {
