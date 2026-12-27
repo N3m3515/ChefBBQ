@@ -9,7 +9,13 @@ from .const import DOMAIN
 from .coordinator import ChefBBQConfigEntry, ChefBBQCoordinator
 from .device import ChefBBQDevice, ChefBBQError
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.NUMBER, Platform.SENSOR, Platform.SWITCH]
+PLATFORMS = [
+    Platform.BINARY_SENSOR,
+    Platform.NUMBER,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ChefBBQConfigEntry) -> bool:

@@ -34,6 +34,7 @@ _BATTERY_EMPTY: Final = 100
 _BATTERY_FULL: Final = 158
 
 _PROBE_TARGET_REACHED: Final = 0x02
+_BASE_FAHRENHEIT: Final = 0x01
 _BASE_ALARM_ON: Final = 0x02
 _BASE_TARGET_REACHED: Final = 0x40
 
@@ -50,6 +51,8 @@ class BaseStatus:
     raw_battery: int
     alarm: bool
     target_reached: bool
+    # Only the display. The temperatures in the frames always are in °C.
+    fahrenheit: bool
 
     @property
     def battery(self) -> int:
@@ -122,6 +125,7 @@ def parse(data: bytes) -> BaseStatus | ProbeStatus | None:
             raw_battery=frame[6],
             alarm=bool(status & _BASE_ALARM_ON),
             target_reached=bool(status & _BASE_TARGET_REACHED),
+            fahrenheit=bool(status & _BASE_FAHRENHEIT),
         )
     channel = kind - _PROBE
     if channel in CHANNELS and length >= _PROBE_LENGTH:
@@ -148,9 +152,14 @@ def start_command() -> bytes:
     return _command(b"\xfe\x01")
 
 
-def alarm_command(*, on: bool) -> bytes:
-    """Return the command that turns the alarm of the base station on or off."""
-    return _command(bytes([_BASE, 0x01, 0x2C, 0x00, _BASE_ALARM_ON if on else 0, 0x00]))
+def base_command(*, alarm: bool, fahrenheit: bool) -> bytes:
+    """Return the command that sets the alarm and the unit of the display.
+
+    The command always holds both. Sending only the alarm switches a display in
+    °F back to °C.
+    """
+    status = _BASE_ALARM_ON * alarm | _BASE_FAHRENHEIT * fahrenheit
+    return _command(bytes([_BASE, 0x01, 0x2C, 0x00, status, 0x00]))
 
 
 def probe_command(channel: int, raw_target: int, raw_limit: int) -> bytes:

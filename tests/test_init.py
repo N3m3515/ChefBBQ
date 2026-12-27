@@ -23,6 +23,7 @@ CORE = "sensor.chefbbq_91de_core_temperature"
 ALARM = "switch.chefbbq_91de_alarm"
 TARGET = "number.chefbbq_91de_target_temperature"
 LIMIT = "number.chefbbq_91de_temperature_limit"
+UNIT = "select.chefbbq_91de_display_unit"
 REACHED = "binary_sensor.chefbbq_91de_target_reached"
 
 
@@ -64,6 +65,7 @@ async def test_entities(
         LIMIT: (f"{ADDRESS}_probe_1_temperature_limit", "300.0"),
         REACHED: (f"{ADDRESS}_probe_1_target_reached", "off"),
         ALARM: (f"{ADDRESS}_base_alarm", "off"),
+        UNIT: (f"{ADDRESS}_base_display_unit", "celsius"),
     }
     assert {entry.unique_id for entry in entries if entry.disabled} == {
         f"{ADDRESS}_probe_1_raw_battery",
@@ -146,9 +148,9 @@ async def test_four_probes(
     await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
 
-    # 7 entities per probe and 3 of the base station
+    # 7 entities per probe and 4 of the base station
     entries = er.async_entries_for_config_entry(entity_registry, config_entry.entry_id)
-    assert len(entries) == 4 * 7 + 3
+    assert len(entries) == 4 * 7 + 4
     for channel in range(1, 5):
         suffix = "" if channel == 1 else f"_{channel}"
         ambient = f"sensor.chefbbq_91de_ambient_temperature{suffix}"
@@ -234,6 +236,64 @@ async def test_alarm(hass: HomeAssistant, setup: FakeThermometer) -> None:
         await hass.services.async_call(
             "switch", "turn_on", {"entity_id": ALARM}, blocking=True
         )
+
+
+async def _set_unit(hass: HomeAssistant, option: str) -> None:
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {"entity_id": UNIT, "option": option},
+        blocking=True,
+    )
+
+
+async def test_display_unit(hass: HomeAssistant, setup: FakeThermometer) -> None:
+    """Test the unit and the alarm do not change each other."""
+    await _set_unit(hass, "fahrenheit")
+    assert setup.written[-1][7] == 0x01
+    # Before the thermometer confirms the unit
+    await hass.services.async_call(
+        "switch", "turn_on", {"entity_id": ALARM}, blocking=True
+    )
+    assert setup.written[-1][7] == 0x03
+    assert hass.states.get(UNIT).state == "celsius"
+
+    setup.send(base_frame(0x03))
+    await hass.async_block_till_done()
+    assert hass.states.get(UNIT).state == "fahrenheit"
+    assert hass.states.get(ALARM).state == "on"
+    # The frames stay in °C
+    assert hass.states.get(CORE).state == "25.0"
+
+    await hass.services.async_call(
+        "switch", "turn_off", {"entity_id": ALARM}, blocking=True
+    )
+    assert setup.written[-1][7] == 0x01
+
+    setup.write_error = BleakError("Lost")
+    with pytest.raises(HomeAssistantError, match="Lost"):
+        await _set_unit(hass, "celsius")
+    setup.write_error = None
+    await hass.services.async_call(
+        "switch", "turn_on", {"entity_id": ALARM}, blocking=True
+    )
+    assert setup.written[-1][7] == 0x03
+
+
+async def test_no_base_status(
+    hass: HomeAssistant, thermometer: FakeThermometer, config_entry: MockConfigEntry
+) -> None:
+    """Test no command is sent that could change an unknown setting."""
+    thermometer.frames = [probe_frame()]
+    inject_bluetooth_service_info(hass, service_info())
+    config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(UNIT).state == "unknown"
+    before = len(thermometer.written)
+    with pytest.raises(HomeAssistantError, match="No status"):
+        await _set_unit(hass, "fahrenheit")
+    assert len(thermometer.written) == before
 
 
 async def test_reconnect_on_advertisement(

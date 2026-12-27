@@ -17,13 +17,13 @@ from .protocol import (
     WRITE_CHAR_UUID,
     BaseStatus,
     ProbeStatus,
-    alarm_command,
+    base_command,
     parse,
     probe_command,
     start_command,
 )
 
-# How long a sent target and limit count, until the thermometer reports them.
+# How long sent settings count, until the thermometer reports them.
 PENDING_SECONDS = 5
 
 
@@ -47,6 +47,7 @@ class ChefBBQDevice:
         self._write_lock = asyncio.Lock()
         self._callbacks: list[Callable[[], None]] = []
         self._pending: dict[int, tuple[int, int, float]] = {}
+        self._pending_base: tuple[bool, bool, float] | None = None
         self._last_notification = 0.0
         self.base: BaseStatus | None = None
         self.probes: dict[int, ProbeStatus] = {}
@@ -121,6 +122,7 @@ class ChefBBQDevice:
             raise ChefBBQUnsupportedError(msg)
         self._write_char = write_char
         self._pending.clear()
+        self._pending_base = None
         self._last_notification = time.monotonic()
         await client.start_notify(notify_char, self._on_notification)
         # Some models start to send their status after this single byte, and
@@ -142,7 +144,33 @@ class ChefBBQDevice:
 
     async def set_alarm(self, *, on: bool) -> None:
         """Turn the alarm of the base station on or off."""
-        await self._write(alarm_command(on=on))
+        _, fahrenheit = self._alarm_and_unit()
+        await self._set_base(alarm=on, fahrenheit=fahrenheit)
+
+    async def set_fahrenheit(self, *, on: bool) -> None:
+        """Show °F instead of °C on the display."""
+        alarm, _ = self._alarm_and_unit()
+        await self._set_base(alarm=alarm, fahrenheit=on)
+
+    def _alarm_and_unit(self) -> tuple[bool, bool]:
+        """Return the settings that the next command must keep."""
+        if (pending := self._pending_base) and (
+            time.monotonic() - pending[2] < PENDING_SECONDS
+        ):
+            return pending[0], pending[1]
+        if self.base is None:
+            msg = "No status of the base station yet"
+            raise ChefBBQError(msg)
+        return self.base.alarm, self.base.fahrenheit
+
+    async def _set_base(self, *, alarm: bool, fahrenheit: bool) -> None:
+        previous = self._pending_base
+        self._pending_base = (alarm, fahrenheit, time.monotonic())
+        try:
+            await self._write(base_command(alarm=alarm, fahrenheit=fahrenheit))
+        except ChefBBQError:
+            self._pending_base = previous
+            raise
 
     async def set_target(self, channel: int, target: float) -> None:
         """Set the target core temperature of a probe in °C."""
@@ -223,6 +251,9 @@ class ChefBBQDevice:
             self.last_frames["base"] = data.hex(" ")
             changed = status != self.base
             self.base = status
+            pending_base = self._pending_base
+            if pending_base and pending_base[:2] == (status.alarm, status.fahrenheit):
+                self._pending_base = None
         else:
             self.last_frames[f"probe_{status.channel}"] = data.hex(" ")
             changed = status != self.probes.get(status.channel)

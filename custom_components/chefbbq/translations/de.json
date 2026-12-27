@@ -48,6 +48,15 @@
         "name": "Temperaturlimit {number}"
       }
     },
+    "select": {
+      "display_unit": {
+        "name": "Einheit am Display",
+        "state": {
+          "celsius": "°C",
+          "fahrenheit": "°F"
+        }
+      }
+    },
     "sensor": {
       "core_temperature": {
         "name": "Kerntemperatur"

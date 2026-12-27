@@ -28,6 +28,14 @@
         "default": "mdi:thermometer-alert"
       }
     },
+    "select": {
+      "display_unit": {
+        "default": "mdi:temperature-celsius",
+        "state": {
+          "fahrenheit": "mdi:temperature-fahrenheit"
+        }
+      }
+    },
     "sensor": {
       "core_temperature": {
         "default": "mdi:food-steak"

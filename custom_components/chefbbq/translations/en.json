@@ -48,6 +48,15 @@
         "name": "Temperature limit {number}"
       }
     },
+    "select": {
+      "display_unit": {
+        "name": "Display unit",
+        "state": {
+          "celsius": "°C",
+          "fahrenheit": "°F"
+        }
+      }
+    },
     "sensor": {
       "core_temperature": {
         "name": "Core temperature"

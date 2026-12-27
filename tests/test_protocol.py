@@ -5,7 +5,7 @@ import pytest
 from custom_components.chefbbq.protocol import (
     BaseStatus,
     ProbeStatus,
-    alarm_command,
+    base_command,
     parse,
     probe_command,
     start_command,
@@ -49,20 +49,26 @@ def test_parse_probe_without_temperature(raw: int) -> None:
 
 
 @pytest.mark.parametrize(
-    ("raw", "alarm", "reached"),
+    ("raw", "alarm", "reached", "fahrenheit"),
     [
         # Seen on a real thermometer
-        (0x00, False, False),
-        (0x40, False, True),
-        (0x42, True, True),
+        (0x00, False, False, False),
+        (0x40, False, True, False),
+        (0x42, True, True, False),
+        (0x01, False, False, True),
         # Alarm on before the target is reached
-        (0x02, True, False),
+        (0x02, True, False, False),
     ],
 )
-def test_parse_base(raw: int, alarm: bool, reached: bool) -> None:  # noqa: FBT001
+def test_parse_base(
+    raw: int,
+    alarm: bool,  # noqa: FBT001
+    reached: bool,  # noqa: FBT001
+    fahrenheit: bool,  # noqa: FBT001
+) -> None:
     """Test a reached target does not count as an alarm that is on."""
     assert parse(base_frame(raw)) == BaseStatus(
-        raw_battery=129, alarm=alarm, target_reached=reached
+        raw_battery=129, alarm=alarm, target_reached=reached, fahrenheit=fahrenheit
     )
 
 
@@ -98,8 +104,13 @@ def test_parse_ignores_other_data(data: bytes) -> None:
 def test_commands() -> None:
     """Test the commands that a real thermometer accepted."""
     assert start_command() == bytes.fromhex("ccaa06fe019f")
-    assert alarm_command(on=True) == bytes.fromhex("ccaa0a0f012c0002004c")
-    assert alarm_command(on=False) == bytes.fromhex("ccaa0a0f012c0000004e")
+    assert base_command(alarm=True, fahrenheit=False) == bytes.fromhex(
+        "ccaa0a0f012c0002004c"
+    )
+    assert base_command(alarm=False, fahrenheit=False) == bytes.fromhex(
+        "ccaa0a0f012c0000004e"
+    )
+    assert base_command(alarm=True, fahrenheit=True)[7] == 0x03
     assert probe_command(1, 7700, 30000) == bytes.fromhex(
         "ccaa10c1180040 2020 141e 2020 3075 a0"
     )
