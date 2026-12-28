@@ -79,6 +79,10 @@ Assistant.
    services**. If it does not, select **Add integration > ChefBBQ** and pick the
    device from the list.
 
+In the list, pick the base station, usually `CHEFBBQ`. The probe is a Bluetooth device
+of its own, for example `BQ03`, but it does not work with this integration. Its values
+come from the base station.
+
 Repeat this for each thermometer.
 
 ## Entities
